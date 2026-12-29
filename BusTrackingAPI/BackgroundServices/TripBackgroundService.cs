@@ -1,26 +1,33 @@
-﻿
-using BusTrackingBL.Interfaces;
+﻿using BusTrackingBL.Interfaces;
 
 namespace BusTrackingAPI.BackgroundServices
 {
     public class TripBackgroundService : BackgroundService
     {
         private readonly IServiceScopeFactory _scopeFactory;
-        public TripBackgroundService(IServiceScopeFactory scopeFactory)
+        private readonly ILogger<TripBackgroundService> _logger; 
+
+        public TripBackgroundService(IServiceScopeFactory scopeFactory, ILogger<TripBackgroundService> logger)
         {
             _scopeFactory = scopeFactory;
+            _logger = logger;
         }
+
         protected async override Task ExecuteAsync(CancellationToken stoppingToken)
         {
             while (!stoppingToken.IsCancellationRequested)
             {
-                using var scope = _scopeFactory.CreateScope();
+                try 
+                {
+                    using var scope = _scopeFactory.CreateScope();
+                    var tripService = scope.ServiceProvider.GetRequiredService<ITripService>();
 
-                var tripService = scope.ServiceProvider
-                    .GetRequiredService<ITripService>();
-
-                await tripService.AutoDepartTrips();
-
+                    await tripService.AutoDepartTrips();
+                }
+                catch (Exception ex) 
+                {
+                    _logger.LogError(ex, "Auto depart check failed");
+                }
                 await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken);
             }
         }
