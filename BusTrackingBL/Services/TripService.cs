@@ -97,6 +97,10 @@ namespace BusTrackingBL.Services
                     "This trip is not scheduled for today.",
                     400);
             }
+            if (CurrentTime >= GetLatestDepartureTime(tripTime))
+            {
+                return Result<TripDto>.Failure("Trip time has passed!", 400);
+            }
             SelectedTrip.Data.TripStatus = enStatus.Waiting;
             SelectedTrip.Data.DriverArrivedAt = DateTime.Now;
             await _Context.SaveChangesAsync();
