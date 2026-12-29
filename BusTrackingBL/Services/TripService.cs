@@ -352,10 +352,8 @@ namespace BusTrackingBL.Services
         {
             DayOfWeek CurrentDay =DateTime.Now.DayOfWeek;
             TimeSpan CurrentTime=DateTime.Now.TimeOfDay;
-            var trips = await _Context.Trips
-     .Where(t => t.TripStatus == enStatus.Waiting
-     && t.TripDay == CurrentDay
-     && CurrentTime >= GetLatestDepartureTime(t.TripTime)).ToListAsync();
+            var tripList = await _Context.Trips.Where(t => t.TripStatus == enStatus.Waiting && t.TripDay == CurrentDay).ToListAsync();
+            var trips = tripList.Where(t =>CurrentTime >= GetLatestDepartureTime(t.TripTime)).ToList();
             int departedTrips = 0;
             foreach (var trip in trips) {
                 if(await HasComingStudents(trip.Id))
