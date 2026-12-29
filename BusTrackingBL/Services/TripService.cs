@@ -83,6 +83,10 @@ namespace BusTrackingBL.Services
             TimeSpan tripTime = SelectedTrip.Data.TripTime;
             TimeSpan startWaiting = GetWaitingStartTime(tripTime);
             TimeSpan CurrentTime = DateTime.Now.TimeOfDay;
+            if (CurrentTime >= GetLatestDepartureTime(tripTime))
+            {
+                return Result<TripDto>.Failure("Trip time has passed!", 400);
+            }
             if (!canStartWaiting(SelectedTrip.Data))
             {
                 return Result<TripDto>.Failure("Trip is not schedualed!", 400);
